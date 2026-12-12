@@ -109,7 +109,8 @@ fn lumina_colours(set: &str, custom: &str) -> [[u8; 3]; 3] {
         "OCEAN" => fixed("#06b6d4", "#3b82f6", "#6366f1"),
         "CANDY" => fixed("#f472b6", "#a78bfa", "#34d399"),
         "FOREST" => fixed("#22c55e", "#14b8a6", "#0ea5e9"),
-        "BLUSH" => fixed("#f49ab0", "#d6336c", "#f2b894"),
+        // Blush: pink and peach, the strong colour follows the system accent.
+        "BLUSH" => [h("#f49ab0"), system_accent(), h("#f2b894")],
         "ACCENT" => triad(system_accent()),
         "CUSTOM" => triad(h(custom)),
         _ => fixed("#ec4899", "#8b5cf6", "#38bdf8"),
