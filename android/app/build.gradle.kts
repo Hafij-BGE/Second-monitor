@@ -13,7 +13,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = (System.getenv("SMON_VERSION_CODE") ?: "2").toInt()
-        versionName = System.getenv("SMON_VERSION_NAME") ?: "0.2.0"
+        versionName = System.getenv("SMON_VERSION_NAME") ?: "0.7.0"
     }
 
     signingConfigs {

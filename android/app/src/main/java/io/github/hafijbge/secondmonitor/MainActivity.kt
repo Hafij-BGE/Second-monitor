@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
@@ -105,9 +106,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        DeviceCount.start(this)
         val settings = AppSettings(this)
+        val updated = savedInstanceState == null && WhatsNew.due(this)
         setContent {
             ExtendoTheme {
+                var whatsNew by remember { mutableStateOf(updated) }
+                if (whatsNew) WhatsNew.Sheet { whatsNew = false }
                 var screen by remember { mutableStateOf(Screen.HOME) }
                 BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
                 AnimatedContent(targetState = screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") {
@@ -518,7 +523,16 @@ private fun SettingsScreen(settings: AppSettings, onBack: () -> Unit) {
                     )
                 }
 
+                var count by remember { mutableStateOf(DeviceCount.enabled(context)) }
+                SectionCard(Icons.Default.PrivacyTip, "Privacy", "No name, account or file leaves this device.") {
+                    SwitchRow(DeviceCount.SETTING, DeviceCount.SETTING_HINT, count) { count = it; DeviceCount.setEnabled(context, it) }
+                }
+
+                var whatsNew by remember { mutableStateOf(false) }
+                if (whatsNew) WhatsNew.Sheet { whatsNew = false }
                 SectionCard(Icons.Default.Info, "About", "Extendo ${appVersion(context)}") {
+                    FilledTonalButton(onClick = { whatsNew = true }) { Text("What's new") }
+                    Spacer(Modifier.height(10.dp))
                     Text("Made by Md Hafijur Rahman", style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -549,5 +563,5 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
     }
 }
 
-private fun appVersion(context: android.content.Context): String =
+internal fun appVersion(context: android.content.Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""

@@ -63,6 +63,11 @@ pub struct Settings {
     pub autostart_serials: Vec<String>,
     /// Windows: Ctrl+Alt+E / Ctrl+Alt+X work anywhere.
     pub hotkeys: bool,
+    /// See counter.rs.
+    pub count_device: bool,
+    /// The version whose What's new was shown, and when that was (seconds since 1970).
+    pub last_seen_version: String,
+    pub version_seen_at: u64,
     /// Settings as on disk before command-line options changed them for
     /// this run; those options are never saved.
     #[serde(skip)]
@@ -148,6 +153,9 @@ impl Default for Settings {
             dark_theme: true,
             modern_look: false,
             glass_look: false,
+            count_device: true,
+            last_seen_version: String::new(),
+            version_seen_at: 0,
             follow_harbor_glass: true,
             mirror: MirrorSettings::default(),
             wifi_phones: Vec::new(),

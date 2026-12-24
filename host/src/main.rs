@@ -5,6 +5,7 @@ mod adb;
 mod backend;
 mod background;
 mod clipboard;
+mod counter;
 mod desktop;
 mod discovery;
 mod encoder;
@@ -23,6 +24,7 @@ mod server;
 mod state;
 mod storage;
 mod tls;
+mod whatsnew;
 mod wifi_pair;
 
 use anyhow::{bail, Context, Result};
@@ -198,6 +200,15 @@ fn main() -> Result<()> {
     }
 
     let shared = Shared::new(settings);
+    if let Some(dir) = dirs::config_dir() {
+        let settings = shared.clone();
+        counter::start(
+            "extendo",
+            env!("CARGO_PKG_VERSION").to_string(),
+            dir.join("extendo").join("device-count.json"),
+            move || settings.settings().count_device,
+        );
+    }
     logging::attach(shared.clone());
     hotkeys::init(shared.clone());
     server::start(shared.clone());

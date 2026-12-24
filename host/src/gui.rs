@@ -197,6 +197,9 @@ struct App {
     welcome_step: usize,
     /// QR code shown for pairing a phone over WiFi.
     wifi_pairing: Option<wifi_pair::Pairing>,
+    /// What's new is showing; its changes are tagged NEW when true.
+    whats_new: Option<bool>,
+    whats_new_checked: bool,
     /// GNOME keyboard shortcuts: None = not GNOME, Some(added).
     #[cfg(target_os = "linux")]
     gnome_shortcuts: Option<bool>,
@@ -243,6 +246,8 @@ impl App {
             pairing_seen: None,
             welcome_step: 0,
             wifi_pairing: None,
+            whats_new: None,
+            whats_new_checked: false,
             #[cfg(target_os = "linux")]
             gnome_shortcuts: crate::hotkeys::gnome::available()
                 .then(crate::hotkeys::gnome::installed),
@@ -2148,7 +2153,18 @@ impl App {
                 Err(e) => log::error!("{e:#}"),
             }
         }
-        ui.add_space(4.0);
+        if let Some(v) = tile(
+            self,
+            ui,
+            "📊",
+            crate::counter::SETTING,
+            s.count_device,
+            kit::TEAL,
+        ) {
+            self.update_setting(|s| s.count_device = v);
+        }
+        kit::note(ui, p, crate::counter::SETTING_HINT);
+        ui.add_space(10.0);
         kit::inset(p, 12).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
@@ -2255,6 +2271,10 @@ impl App {
                     .font(kit::bold(15.0))
                     .color(p.text),
             );
+            if kit::link_button(ui, p, "What's new", kit::PURPLE).clicked() {
+                self.whats_new = Some(crate::whatsnew::is_new(self.shared.settings().version_seen_at));
+                self.drawer = None;
+            }
             ui.label(RichText::new("Developed by Md. Hafijur Rahman").color(p.muted));
             ui.horizontal(|ui| {
                 ui.label(RichText::new("GitHub:").color(p.muted));
@@ -2676,6 +2696,34 @@ impl App {
         ctx.request_repaint_after(Duration::from_millis(200));
     }
 
+    /// What's new: once after an update, not on a new install, which gets the welcome guide.
+    fn whats_new_card(&mut self, ctx: &egui::Context) {
+        if !self.whats_new_checked {
+            self.whats_new_checked = true;
+            let s = self.shared.settings();
+            if s.last_seen_version != crate::whatsnew::VERSION {
+                self.whats_new = s.welcome_done.then_some(true);
+                self.update_setting(|s| {
+                    s.last_seen_version = crate::whatsnew::VERSION.to_string();
+                    s.version_seen_at = crate::whatsnew::now();
+                });
+            }
+        }
+        let Some(tags) = self.whats_new else { return };
+        let p = self.palette();
+        let look = crate::whatsnew::Look {
+            frame: modal_frame(p),
+            text: p.text,
+            muted: p.muted,
+            card: p.inset,
+            border: p.inset_border,
+            accent: kit::VIOLET,
+        };
+        if crate::whatsnew::show(ctx, "Extendo", &look, tags) {
+            self.whats_new = None;
+        }
+    }
+
     fn pick_and_send(&self) {
         let shared = self.shared.clone();
         std::thread::spawn(move || {
@@ -2732,6 +2780,7 @@ impl eframe::App for App {
             self.studio_ui(ui, &ctx);
         }
         self.welcome_guide(&ctx);
+        self.whats_new_card(&ctx);
         self.wifi_pair_dialog(&ctx);
         self.pairing_dialog(&ctx);
         self.toast(&ctx);

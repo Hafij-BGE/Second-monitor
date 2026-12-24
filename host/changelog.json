@@ -1,0 +1,16 @@
+[
+  {"version": "0.7.0", "date": "2026-12-24", "changes": [
+    ["New", "The app counts how many devices use it: once a day it sends its version, the system and a code that changes every month, no name and no files. Turn it off with Count this device in Options."],
+    ["New", "What's new: this window opens once after an update. You find it again in Logs & About."]
+  ]},
+  {"version": "0.6.3", "date": "2026-12-12", "changes": [
+    ["New", "Lumina colour set Blush, pink and peach, from Harbor Settings' Blush Glass. Its strong colour follows your GNOME accent colour."]
+  ]},
+  {"version": "0.6.2", "date": "2026-11-28", "changes": [
+    ["Fixed", "A bad colour value in Harbor Settings' glass look can no longer crash Extendo on Linux."],
+    ["Improved", "The glass effect Soft has its own flatter look, with a fainter border and shadow."]
+  ]},
+  {"version": "0.6.1", "date": "2026-11-28", "changes": [
+    ["New", "Lumina Glass look: violet glass cards on a calm lavender background. On Linux, Extendo follows Harbor Settings."]
+  ]}
+]

@@ -1,0 +1,18 @@
+[
+  {"version": "0.7.0", "date": "2026-12-24", "changes": [
+    ["New", "The app counts how many devices use it: once a day it sends its version, the system and a code that changes every month, no name and no files. Turn it off with Count this device in Settings."],
+    ["New", "What's new: this window opens once after an update. You find it again in Settings, About."]
+  ]},
+  {"version": "0.3.0", "date": "2026-11-23", "changes": [
+    ["New", "USB auto-open: plug the cable in and the app opens and connects by itself."],
+    ["New", "Pen pressure, tilt, eraser and the barrel button reach drawing apps on Linux."],
+    ["New", "The PC shows the tablet's battery and temperature."]
+  ]},
+  {"version": "0.2.5", "date": "2026-10-31", "changes": [
+    ["Improved", "Less lag over WiFi: WiFi stays in low-latency mode while the screen is shown, and old frames are dropped instead of queued."]
+  ]},
+  {"version": "0.2.0", "date": "2026-10-15", "changes": [
+    ["New", "Use your tablet as a second screen for your PC, over a USB cable or WiFi."],
+    ["New", "Touchscreen and trackpad mode, stylus, keyboard, shared clipboard and file transfer."]
+  ]}
+]

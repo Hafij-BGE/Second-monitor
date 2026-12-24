@@ -1,6 +1,6 @@
 [package]
 name = "extendo"
-version = "0.6.3"
+version = "0.7.0"
 edition = "2021"
 description = "Extendo: use an Android tablet as a second monitor over USB or WiFi"
 license = "MIT"
@@ -22,6 +22,7 @@ rfd = "0.17"
 rcgen = { version = "0.14", default-features = false, features = ["crypto", "ring"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 sha2 = "0.10"
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
 socket2 = "0.6"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
