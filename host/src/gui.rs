@@ -254,11 +254,9 @@ impl App {
         }
     }
 
-    /// Lumina Glass look: chosen in Options, or Harbor Settings' Planner
-    /// glass style while "follow Harbor" is on.
+    /// Lumina Glass look, chosen in Options.
     fn glass_on(&self) -> bool {
-        let s = self.shared.settings();
-        s.glass_look || (s.follow_harbor_glass && crate::harbor_glass::planner())
+        self.shared.settings().glass_look
     }
 
     /// Modern layout (Modern or Glass look).
@@ -269,8 +267,7 @@ impl App {
     fn palette(&self) -> &'static Palette {
         let s = self.shared.settings();
         if self.glass_on() {
-            let soft = s.follow_harbor_glass && crate::harbor_glass::current().soft;
-            return match (s.dark_theme, soft) {
+            return match (s.dark_theme, s.lumina.soft) {
                 (true, false) => &kit::PLANNER_DARK,
                 (false, false) => &kit::PLANNER_LIGHT,
                 (true, true) => &kit::PLANNER_DARK_SOFT,
@@ -288,10 +285,9 @@ impl App {
     fn apply_theme(&mut self, ctx: &egui::Context) {
         let s = self.shared.settings();
         let glass = self.glass_on();
-        // Lumina Colourful from Harbor Settings tints the glass backdrop
-        let look = crate::harbor_glass::current();
-        kit::set_lumina(if glass && s.follow_harbor_glass {
-            look.colours.map(|c| (c, look.intensity))
+        // Lumina Colourful tints the glass backdrop
+        kit::set_lumina(if glass {
+            s.lumina.rgb().map(|c| (c, s.lumina.intensity as f32 / 100.0))
         } else {
             None
         });
@@ -2038,6 +2034,49 @@ impl App {
         }
     }
 
+    /// Options under the Lumina Glass look.
+    fn lumina_options(&self, ui: &mut Ui, saved: crate::lumina::Lumina) {
+        use crate::lumina::Colours;
+        let p = self.palette();
+        let w = ui.available_width();
+        let grad = (kit::INDIGO, kit::PURPLE);
+        let mut look = saved;
+        ui.add_space(6.0);
+        kit::field_label(ui, p, "Glass effect");
+        if let Some(v) = kit::segmented(ui, p, &[(false, "Strong"), (true, "Soft")], look.soft, grad, w) {
+            look.soft = v;
+        }
+        ui.add_space(6.0);
+        kit::field_label(ui, p, "Lumina style");
+        if let Some(v) =
+            kit::segmented(ui, p, &[(false, "Calm"), (true, "Colourful")], look.colourful, grad, w)
+        {
+            look.colourful = v;
+        }
+        if look.colourful {
+            ui.add_space(6.0);
+            kit::field_label(ui, p, "Colours");
+            ui.horizontal_wrapped(|ui| {
+                for (colours, name) in Colours::ALL {
+                    if kit::chip(ui, p, name, kit::INDIGO, look.colours == colours, None).clicked() {
+                        look.colours = colours;
+                    }
+                }
+                if look.colours == Colours::Custom {
+                    egui::color_picker::color_edit_button_srgb(ui, &mut look.colour);
+                }
+            });
+            ui.add_space(6.0);
+            kit::field_label(ui, p, &format!("Colour intensity {}%", look.intensity));
+            let mut v = look.intensity as u32;
+            kit::gradient_slider(ui, p, &mut v, 20..=100, grad, w);
+            look.intensity = v as u8;
+        }
+        if look != saved {
+            self.update_setting(|s| s.lumina = look);
+        }
+    }
+
     fn options_drawer(&mut self, ui: &mut Ui) {
         let p = self.palette();
         let s = self.shared.settings();
@@ -2062,22 +2101,15 @@ impl App {
             },
             w,
         ) {
-            // Picking Studio or Modern also stops following Harbor's Glass.
             self.update_setting(|s| {
                 s.glass_look = v == 2;
                 if v != 2 {
                     s.modern_look = v == 1;
-                    s.follow_harbor_glass = false;
                 }
             });
         }
-        // Linux only: Windows has no Harbor Settings, so the picker above is the whole choice.
-        if !cfg!(windows) {
-            ui.add_space(6.0);
-            let mut follow = s.follow_harbor_glass;
-            if kit::option_tile(ui, p, "✨", "Follow Harbor Settings glass", &mut follow, kit::INDIGO, w).changed() {
-                self.update_setting(|s| s.follow_harbor_glass = follow);
-            }
+        if s.glass_look {
+            self.lumina_options(ui, s.lumina);
         }
         ui.add_space(10.0);
         let tile =
@@ -2489,7 +2521,7 @@ impl App {
                         }
                         _ => {
                             title(ui, "✅  You're set");
-                            let where_ = if settings.modern_look || settings.glass_look || (settings.follow_harbor_glass && crate::harbor_glass::planner()) {
+                            let where_ = if settings.modern_look || settings.glass_look {
                                 "Pick a mode in the dock at the bottom: Screen, Mirror, Storage and Keys. WiFi, security, options and the log are the buttons at the top right."
                             } else {
                                 "Everything is in the tabs at the top: Spatial Screen, Phone Mirror, and Storage & Keys. Security, options and the log are the buttons at the top right."

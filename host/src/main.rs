@@ -12,7 +12,7 @@ mod encoder;
 mod files;
 mod gui;
 mod gui_kit;
-mod harbor_glass;
+mod lumina;
 mod hotkeys;
 mod logging;
 mod mirror;

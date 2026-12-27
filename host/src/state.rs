@@ -32,9 +32,8 @@ pub struct Settings {
     pub modern_look: bool,
     /// Window look "Glass" (Planner Glass, modern layout); wins over modern_look.
     pub glass_look: bool,
-    /// Use the Glass look while Harbor Settings sets the Planner glass style
-    /// for Extendo (~/.config/harbor/glass-extendo).
-    pub follow_harbor_glass: bool,
+    /// The options of the Lumina Glass look.
+    pub lumina: crate::lumina::Lumina,
     pub mirror: MirrorSettings,
     /// Phones added for WiFi mirroring (ip:port).
     pub wifi_phones: Vec<String>,
@@ -156,7 +155,7 @@ impl Default for Settings {
             count_device: true,
             last_seen_version: String::new(),
             version_seen_at: 0,
-            follow_harbor_glass: true,
+            lumina: Default::default(),
             mirror: MirrorSettings::default(),
             wifi_phones: Vec::new(),
             storage_address: String::new(),

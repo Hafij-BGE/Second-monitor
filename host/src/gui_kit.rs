@@ -119,8 +119,7 @@ pub const MODERN_DARK: Palette = Palette {
     shadow: rgba(0, 0, 0, 170),
 };
 
-/// Glass look (PLANNER palette v3 "Planner Glass", shared with Harbor and the
-/// user's other apps): lavender -> periwinkle backdrop, translucent white glass.
+/// Glass look (PLANNER palette v3 "Planner Glass").
 pub const PLANNER_LIGHT: Palette = Palette {
     dark: false,
     bg: Color32::from_rgb(220, 224, 255),
